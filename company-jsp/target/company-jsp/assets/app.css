@@ -1,0 +1,11 @@
+body { background: #f8f9fa; font-family: "DM Sans", sans-serif; }
+h1, h2, h3 { font-family: "Fraunces", serif; }
+.navbar .nav-link { color: rgba(255,255,255,.8); }.navbar .nav-link:hover, .navbar .nav-link.active { color: #fff; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }.page-heading h1 { margin: 0 0 .25rem; font-size: 2rem; }
+.eyebrow { margin: 0 0 .35rem; font-size: .72rem; font-weight: 700; letter-spacing: .1em; }
+.panel { padding: 1.25rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); background: #fff; }
+.listing-card { display: flex; flex-direction: column; height: 100%; padding: 1.25rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); background: #fff; }.listing-card h3 { font-size: 1.1rem; }
+.tech-pill { display: inline-block; margin: .15rem .15rem 0 0; padding: .2rem .5rem; border-radius: 999px; background: var(--bs-secondary-bg); color: var(--bs-secondary-color); font-size: .75rem; }.clamp-3 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.action-buttons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }.action-buttons form { margin: 0; }
+.login-page { min-height: 100vh; background: #f8f9fa; }.login-logo { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: .6rem; color: #fff; background: var(--bs-primary); font-size: 1.35rem; font-weight: 700; }
+@media (max-width: 991px) { .page-heading { align-items: flex-start; flex-direction: column; } .action-buttons { justify-content: flex-start; min-width: 10rem; } }

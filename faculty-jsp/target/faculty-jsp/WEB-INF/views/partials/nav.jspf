@@ -1,0 +1,18 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" href="${pageContext.request.contextPath}/dashboard">PraksaBL <span class="fw-normal opacity-75">Faculty</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="primaryNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link ${activePage == 'dashboard' ? 'active' : ''}" href="${pageContext.request.contextPath}/dashboard">Overview</a></li>
+                <li class="nav-item"><a class="nav-link ${activePage == 'companies' ? 'active' : ''}" href="${pageContext.request.contextPath}/companies">Companies</a></li>
+                <li class="nav-item"><a class="nav-link ${activePage == 'students' ? 'active' : ''}" href="${pageContext.request.contextPath}/students">Students</a></li>
+                <li class="nav-item"><a class="nav-link ${activePage == 'internships' ? 'active' : ''}" href="${pageContext.request.contextPath}/internships">Listings</a></li>
+                <li class="nav-item"><a class="nav-link ${activePage == 'progress' ? 'active' : ''}" href="${pageContext.request.contextPath}/progress">Progress</a></li>
+            </ul>
+            <form method="post" action="${pageContext.request.contextPath}/logout" class="ms-lg-3"><button class="btn btn-sm btn-outline-light">Sign out</button></form>
+        </div>
+    </div>
+</nav>
+<main class="container py-4 py-lg-5">
+    <c:if test="${not empty sessionScope.flashText}"><div class="alert alert-${sessionScope.flashType} alert-dismissible fade show" role="alert">${sessionScope.flashText}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><c:remove var="flashText" scope="session"/><c:remove var="flashType" scope="session"/></c:if>

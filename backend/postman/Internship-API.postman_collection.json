@@ -1,0 +1,209 @@
+{
+  "info": {
+    "_postman_id": "c4cc9ec2-23cc-4d1b-a71f-4f8135e99acd",
+    "name": "Internship API",
+    "description": "Run the requests in order. The collection creates isolated test data and saves generated IDs as collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "runId", "value": "" },
+    { "key": "companyId", "value": "" },
+    { "key": "technologyId", "value": "" },
+    { "key": "studentId", "value": "" },
+    { "key": "internshipId", "value": "" },
+    { "key": "applicationId", "value": "" },
+    { "key": "diaryEntryId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Health check",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": { "exec": ["pm.collectionVariables.set('runId', Date.now().toString());"] }
+        },
+        {
+          "listen": "test",
+          "script": { "exec": [
+            "pm.test('returns 200', () => pm.response.to.have.status(200));",
+            "pm.test('reports service as up', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+          ] }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "02 - Create company",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('returns 200 and a company ID', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const company = pm.response.json();",
+          "  pm.expect(company.id).to.be.a('number');",
+          "  pm.collectionVariables.set('companyId', company.id);",
+          "});"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"company-{{runId}}@example.com\",\n  \"passwordHash\": \"temporary-hash\",\n  \"name\": \"Postman Test Company {{runId}}\"\n}" },
+        "url": "{{baseUrl}}/api/companies"
+      }
+    },
+    {
+      "name": "03 - Create technology",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('returns 200 and a technology ID', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const technology = pm.response.json();",
+          "  pm.expect(technology.id).to.be.a('number');",
+          "  pm.collectionVariables.set('technologyId', technology.id);",
+          "});"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"name\": \"Java-{{runId}}\" }" },
+        "url": "{{baseUrl}}/api/technologies"
+      }
+    },
+    {
+      "name": "04 - Create student",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('returns 200, stores ID, and omits passwordHash', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const student = pm.response.json();",
+          "  pm.expect(student.id).to.be.a('number');",
+          "  pm.expect(JSON.stringify(student)).not.to.include('passwordHash');",
+          "  pm.collectionVariables.set('studentId', student.id);",
+          "});"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"student-{{runId}}@example.com\",\n  \"passwordHash\": \"temporary-hash\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Student\"\n}" },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "05 - Create internship",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('returns 200 and an internship ID', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const internship = pm.response.json();",
+          "  pm.expect(internship.id).to.be.a('number');",
+          "  pm.collectionVariables.set('internshipId', internship.id);",
+          "});"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"companyId\": {{companyId}},\n  \"title\": \"Backend Internship {{runId}}\",\n  \"description\": \"Build Spring Boot REST APIs.\",\n  \"conditionsText\": \"Remote\",\n  \"startDate\": \"2026-08-01\",\n  \"endDate\": \"2026-09-01\",\n  \"technologyIds\": [{{technologyId}}]\n}" },
+        "url": "{{baseUrl}}/api/internships"
+      }
+    },
+    {
+      "name": "06 - Filter available internships",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('returns the created active internship', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.json().map(item => item.id)).to.include(Number(pm.collectionVariables.get('internshipId')));",
+          "});"
+        ] } }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/internships/available?companyId={{companyId}}&technologyId={{technologyId}}"
+      }
+    },
+    {
+      "name": "07 - Apply to internship",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('creates a pending application', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const application = pm.response.json();",
+          "  pm.expect(application.status).to.eql('PENDING');",
+          "  pm.collectionVariables.set('applicationId', application.id);",
+          "});"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"studentId\": {{studentId}}, \"internshipId\": {{internshipId}} }" },
+        "url": "{{baseUrl}}/api/applications"
+      }
+    },
+    {
+      "name": "08 - Accept application",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('accepts the pending application', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.json().status).to.eql('ACCEPTED');",
+          "});"
+        ] } }
+      ],
+      "request": { "method": "PATCH", "url": "{{baseUrl}}/api/applications/{{applicationId}}/accept" }
+    },
+    {
+      "name": "09 - Create diary entry",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('creates a weekly diary entry', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const entry = pm.response.json();",
+          "  pm.expect(entry.activities).to.eql('Implemented API tests');",
+          "  pm.collectionVariables.set('diaryEntryId', entry.id);",
+          "});"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"studentId\": {{studentId}},\n  \"applicationId\": {{applicationId}},\n  \"weekStartDate\": \"2026-08-03\",\n  \"activities\": \"Implemented API tests\"\n}" },
+        "url": "{{baseUrl}}/api/diary"
+      }
+    },
+    {
+      "name": "10 - RSS feed",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('returns RSS XML', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml');",
+          "  pm.expect(pm.response.text()).to.include('<rss');",
+          "});"
+        ] } }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/rss/internships" }
+    },
+    {
+      "name": "11 - Validation error example",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test('rejects invalid input with the standard error body', () => {",
+          "  pm.response.to.have.status(400);",
+          "  pm.expect(pm.response.json().error).to.eql('VALIDATION_ERROR');",
+          "});"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"not-an-email\" }" },
+        "url": "{{baseUrl}}/api/students"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+body { background: #f8f9fa; }
+.navbar .nav-link { color: rgba(255,255,255,.8); }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: #fff; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.page-heading h1 { margin: 0 0 .25rem; font-size: 2rem; }
+.panel { padding: 1.25rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); background: #fff; }
+.panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }.panel-header h2 { margin: 0 0 .2rem; }.panel-header p { margin: 0; }
+.listing-card { display: flex; flex-direction: column; height: 100%; padding: 1.25rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); background: #fff; }
+.listing-card h3 { font-size: 1.1rem; }
+.tech-pill { display: inline-block; margin: .15rem .15rem 0 0; padding: .2rem .5rem; border-radius: 999px; background: var(--bs-secondary-bg); color: var(--bs-secondary-color); font-size: .75rem; }
+.clamp-3 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.count-badge { padding: .25rem .55rem; border-radius: 999px; background: var(--bs-secondary-bg); color: var(--bs-secondary-color); font-size: .8rem; }
+.timeline-item { padding: 0 0 1rem 1rem; border-left: 3px solid var(--bs-primary-border-subtle); }.timeline-item:last-child { padding-bottom: 0; }
+.timeline-date { margin-bottom: .35rem; color: var(--bs-secondary-color); font-size: .82rem; font-weight: 600; }
+.feedback-item, .grade-record { padding: .85rem 0; border-bottom: 1px solid var(--bs-border-color); }.feedback-item:last-child, .grade-record:last-child { border-bottom: 0; }
+.grade-record { display: flex; gap: .75rem; }.grade-record > strong { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 50%; background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
+.login-page { min-height: 100vh; background: #f8f9fa; }.login-logo { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: .6rem; color: #fff; background: var(--bs-primary); font-size: 1.35rem; font-weight: 700; }
+@media (max-width: 991px) { .page-heading { align-items: flex-start; flex-direction: column; } }

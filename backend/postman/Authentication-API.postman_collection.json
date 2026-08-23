@@ -1,0 +1,73 @@
+{
+  "info": {
+    "_postman_id": "3a466db3-b4fc-4cb8-bfe9-b2195faab7c6",
+    "name": "Internship API - Authentication",
+    "description": "Set validEmail and validPassword before running items 03 and 04. The collection does not change account passwords.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "validEmail", "value": "" },
+    { "key": "validPassword", "value": "" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Protected endpoint rejects anonymous request",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('returns 401 without a token', () => pm.response.to.have.status(401));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+    },
+    {
+      "name": "02 - Invalid login is rejected",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('returns a standard 401 error', () => {",
+        "  pm.response.to.have.status(401);",
+        "  pm.expect(pm.response.json().error).to.eql('UNAUTHORIZED');",
+        "});"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"missing@example.com\", \"password\": \"incorrect-password\" }" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "03 - Login and capture JWT",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('returns a bearer token', () => {",
+        "  pm.response.to.have.status(200);",
+        "  const body = pm.response.json();",
+        "  pm.expect(body.tokenType).to.eql('Bearer');",
+        "  pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+        "  pm.expect(body.expiresIn).to.be.above(0);",
+        "  pm.collectionVariables.set('accessToken', body.accessToken);",
+        "});"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"{{validEmail}}\", \"password\": \"{{validPassword}}\" }" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "04 - Read current user with JWT",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('returns the authenticated user', () => {",
+        "  pm.response.to.have.status(200);",
+        "  const body = pm.response.json();",
+        "  pm.expect(body.email).to.eql(pm.collectionVariables.get('validEmail').toLowerCase());",
+        "  pm.expect(body.role).to.be.oneOf(['STUDENT', 'COMPANY', 'FACULTY']);",
+        "});"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    }
+  ]
+}
